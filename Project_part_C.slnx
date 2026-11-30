@@ -1,4 +1,4 @@
 <Solution>
-  <Project Path="../Project_partB/TestProject1/TestProject1.csproj" />
   <Project Path="Project_part_C/Project_part_C.csproj" />
+  <Project Path="TestProject1/TestProject1.csproj" />
 </Solution>
