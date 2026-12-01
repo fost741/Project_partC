@@ -47,6 +47,7 @@ namespace Project_partC
                                   "3. Clone Beverage\n" +
                                   "4. Sort Beverages by Price\n" +
                                   "5. Show Beverage Description\n" +
+                                  "6. Filter Beverages\n"+
                                   "0. Back\n" +
                                   "Choose an option: ";
 
@@ -252,7 +253,7 @@ namespace Project_partC
             bool stay = true;
             while (stay)
             {
-                int choice = Menu(beverageMenu, 0, 5);
+                int choice = Menu(beverageMenu, 0, 6);
                 try
                 {
                     switch (choice)
@@ -287,6 +288,11 @@ namespace Project_partC
                             var bevDesc = SelectItem("Beverage", beverages, b => b.GetDescription());
                             Console.WriteLine(bevDesc.GetDescription());
                             break;
+                        case 6:
+                            decimal filterPrice = ReadDecimal("Enter price to filter beverages: ", 0.01m, 10000m);
+                            Predicate<Beverage> inMatch = b => b!= null && b.Price <= filterPrice;
+                            FilterBeverage(beverages, inMatch);
+                            break;
 
                         case 0:
                             stay = false;
@@ -295,6 +301,18 @@ namespace Project_partC
                 }
                 catch (Exception ex) { Console.WriteLine($"Error: + {ex.Message}"); }
             }
+        }
+
+        static void FilterBeverage(List<Beverage> beverages, Predicate<Beverage> predicate)
+        {
+            var match = beverages.FindAll(predicate);
+            if(match.Count == 0)
+            {
+                Console.WriteLine("No beverages found matching the criteria.");
+                return;
+            }
+            foreach (var b in match)
+                Console.WriteLine($"  - {b.GetDescription()}");
         }
 
         static Beverage CreateBeverage(List<Beverage> beverages)
