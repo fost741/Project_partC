@@ -7,6 +7,8 @@ namespace Project_partC
 {
     internal class CoffeeKioskApp
     {
+        private static Action<string> Notify = message => Console.WriteLine($"[Notification Event] {message}");
+
         static void Main(string[] args)
         {
             Console.OutputEncoding = System.Text.Encoding.UTF8;
@@ -98,6 +100,9 @@ namespace Project_partC
                                     Address = address,
                                     Stock = new IngredientStock()
                                 };
+
+                                newKiosk.OrderCompleted += (k, o) => Notify($"Kiosk #{k.KioskId} completed order '{o.OrderId}' with total {o.TotalPrice:C}. Status: {o.Status}");
+                                newKiosk.KioskOutOfIngredients += (k, orderId) => Notify($"Kiosk #{k.KioskId} is out of ingredients for order '{orderId}'.");
 
                                 targetNetwork.AddKiosk(newKiosk);
                                 return newKiosk;
@@ -441,6 +446,12 @@ namespace Project_partC
             orders.Add(currentOrder);
             Console.WriteLine($"Created new order: {currentOrder.OrderId}");
 
+            OrderPaymentHandler onPaid = (order, paymentType, amount) => Notify($"[Event] Order '{order.OrderId}' paid via {paymentType} '{amount:C}'. Status: {order.Status}");
+            Action<Order, string> onRefunded = (order, transactionId) => Notify($"[Event] Order '{order.OrderId}' refunded (transaction: {transactionId}). Status: {order.Status}");
+
+            currentOrder.OrderPaid += onPaid;
+            currentOrder.OrderRefunded += onRefunded;
+
             Customer bonusPayer = null;
 
             bool stay = true;
@@ -522,6 +533,8 @@ namespace Project_partC
                             break;
 
                         case 0:
+                            currentOrder.OrderPaid -= onPaid;
+                            currentOrder.OrderRefunded -= onRefunded;
                             if (currentOrder.Items.Count == 0)
                                 orders.Remove(currentOrder);
                             stay = false;

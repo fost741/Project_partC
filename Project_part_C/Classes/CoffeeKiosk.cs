@@ -9,6 +9,9 @@ namespace Project_partC.Classes
         private int kioskId;
         private string address;
 
+        public event Action<CoffeeKiosk, Order> OrderCompleted; //events
+        public event Action<CoffeeKiosk, string> KioskOutOfIngredients;
+
         public int KioskId
         {
             get => kioskId;
@@ -72,10 +75,12 @@ namespace Project_partC.Classes
             if (total.Count > 0 && !Stock.CheckAndDeduct(total))
             {
                 Status = KioskStatus.OutOfIngredients;
+                KioskOutOfIngredients?.Invoke(this, order.OrderId);
                 throw new InvalidOperationException("Not enough ingredients to process the order.");
             }
             order.CompleteOrder();
             CompletedOrders.Add(order);
+            OrderCompleted?.Invoke(this, order);
         }
         public decimal GetDailyRevenue()
         {

@@ -4,6 +4,8 @@ using Project_partC.Interfaces;
 
 namespace Project_partC.Classes
 {
+    public delegate void OrderPaymentHandler(Order order, PaymentType paymentType, decimal amount); //delegate for payment events
+
     public class Order : IPaymentProcessor, IComparable<Order>
     {
         private static int nextOrder = 1;
@@ -11,6 +13,9 @@ namespace Project_partC.Classes
         private decimal lastPaidAmount;
         private string orderId;
         private decimal totalPrice;
+
+        public event OrderPaymentHandler OrderPaid; //events
+        public event Action<Order, string> OrderRefunded; 
 
         public string LastTransactionId => lastTransactionId;
         public decimal PaidAmount => lastPaidAmount;
@@ -29,10 +34,11 @@ namespace Project_partC.Classes
                 throw new InvalidOperationException("Order is not waiting for payment.");
             if (amount < TotalPrice)
                 throw new ArgumentOutOfRangeException(nameof(amount), "Payment amount is less than order total price.");
-            lastPaidAmount = TotalPrice;
+            lastPaidAmount = amount;
             lastTransactionId = $"TRS-{OrderId}-{DateTime.UtcNow.Ticks}";
             Status = OrderStatus.Paid;
 
+            OrderPaid?.Invoke(this, paymentType, amount);
             return true;
         }
 
@@ -45,9 +51,12 @@ namespace Project_partC.Classes
             if (lastTransactionId == null || lastTransactionId != transactionId)
                 throw new ArgumentException("Transaction ID does not match a paid transaction for this order.\"");
 
+            string refundedTxId = lastTransactionId;
             lastTransactionId = null;
             lastPaidAmount = 0m;
             Status = OrderStatus.Canceled;
+
+            OrderRefunded?.Invoke(this, refundedTxId);
         }
 
         public int CompareTo(Order other)
