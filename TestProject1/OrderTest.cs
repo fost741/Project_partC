@@ -75,8 +75,7 @@ namespace TestProject1
         [TestMethod]
         public void OrderTest_AddItem_UninitializedOrZeroPriceBeverage()
         {
-            Beverage invalidBeverage = new Americano("Tea", 0m, 250);
-            Assert.Throws<InvalidOperationException>(() => order.AddItem(invalidBeverage));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new Americano("Tea", 0m, 250));
         }
 
         [TestMethod]
